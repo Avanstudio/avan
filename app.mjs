@@ -1,6 +1,6 @@
 import { grade, parseAnswers, parseKey, reportCsv } from './grading.mjs?v=2';
 import { ScanWorker, scanFile } from './scanner.mjs?v=4';
-import { demoImage, sheetSvg } from './sheets.mjs?v=2';
+import { demoImage, sheetSvg } from './sheets.mjs?v=5';
 import { isRtl, languages, locales, translator } from './i18n.mjs?v=2';
 
 const byId = id => document.getElementById(id);

@@ -8,8 +8,9 @@ async function load(path) {
   return response.json();
 }
 
-function text(value, x, y, size, anchor = 'middle') {
-  return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" text-anchor="' + anchor + '">' + escapeXml(value) + '</text>';
+function text(value, x, y, size, alignNumber = false) {
+  const alignment = alignNumber ? 'text-anchor="end" direction="ltr"' : 'text-anchor="middle"';
+  return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" ' + alignment + '>' + escapeXml(value) + '</text>';
 }
 
 function escapeXml(value) {
@@ -36,7 +37,7 @@ export async function sheetSvg(capacity, fills = [], locale = 'en') {
     .catch(error => { resources = undefined; throw error; });
   const [layouts, symbols] = await resources;
   const layout = layouts[templates[capacity]];
-  const { width = 210, height, markers, rows, columns, offsets } = layout;
+  const { width = 210, height, markers, rows, columns, offsets, option_width: optionWidth, option_height: optionHeight } = layout;
   const template = ['<svg xmlns="http://www.w3.org/2000/svg" width="' + width + 'mm" height="' + height
     + 'mm" viewBox="0 0 ' + width + ' ' + height + '" direction="' + (isRtl(locale) ? 'rtl' : 'ltr')
     + '" font-family="Vazir, Tahoma, Arial, sans-serif" fill="#141414">',
@@ -60,16 +61,15 @@ export async function sheetSvg(capacity, fills = [], locale = 'en') {
       template.push(text(format.format(index + 1), column + offset, layout.row_start - 4.4, 2.75));
     }
   }
+  const numberOffset = offsets[0] - optionWidth / 2 - 1.6;
   for (let index = 0; index < capacity; index += 1) {
     const column = columns[Math.floor(index / rows)];
     const y = layout.row_start + (index % rows) * layout.step;
-    template.push(text(format.format(index + 1), column + 5.7, y + 1, 2.85));
+    template.push(text(format.format(index + 1), column + numberOffset, y + 1, 2.85, true));
     for (const [option, offset] of offsets.entries()) {
-      const width = layout.option_width;
-      const height = layout.option_height;
       const filled = fills[index] === option + 1 || (fills[index] === 'M' && (option === 0 || option === 2));
-      template.push('<rect x="' + (column + offset - width / 2) + '" y="' + (y - height / 2)
-        + '" width="' + width + '" height="' + height + '" rx=".8" fill="' + (filled ? '#101010' : 'white')
+      template.push('<rect x="' + (column + offset - optionWidth / 2) + '" y="' + (y - optionHeight / 2)
+        + '" width="' + optionWidth + '" height="' + optionHeight + '" rx=".8" fill="' + (filled ? '#101010' : 'white')
         + '" stroke="#141414" stroke-width=".23"/>');
     }
   }
