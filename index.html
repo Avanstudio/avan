@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="چاپ پاسخ‌برگ و تصحیح آزمون چهارگزینه‌ای در مرورگر، با خروجی CSV.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>تصحیح آزمون آشنا</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="frame bar">
+      <a class="brand" href="./" aria-label="تصحیح آزمون آشنا، خانه"><span class="brand-mark" aria-hidden="true"></span>آشنا</a>
+      <a class="repository" href="https://github.com/Avanstudio/ashna-exam-grader">کد و راهنما</a>
+    </div>
+  </header>
+  <main class="frame workspace">
+    <section class="intro" aria-labelledby="title">
+      <div>
+        <p class="eyebrow">ابزار آزمون‌های کاغذی</p>
+        <h1 id="title">تصحیح آزمون آشنا</h1>
+        <p class="lead">کلید آزمون را وارد کنید، پاسخ‌برگ‌ها را بخوانید و نتیجه را بگیرید.</p>
+      </div>
+      <button id="demo" class="button secondary" type="button">آزمایش با پاسخ‌برگ نمونه</button>
+    </section>
+
+    <div class="setup">
+      <section class="panel" aria-labelledby="key-title">
+        <h2 id="key-title">کلید آزمون</h2>
+        <label for="key">گزینهٔ درست هر سؤال به‌ترتیب</label>
+        <textarea id="key" rows="3" maxlength="1600" placeholder="۱ ۲ ۳ ۴ ۱ ۲" aria-describedby="key-hint key-error"></textarea>
+        <p class="hint" id="key-hint">۱ تا ۱۶۰ سؤال · گزینه‌های ۱ تا ۴ · خط تیره برای حذف سؤال</p>
+        <p id="key-error" class="error" role="alert" hidden></p>
+        <label class="check"><input id="negative" type="checkbox" checked> نمرهٔ منفی <span class="hint">(هر سه پاسخ غلط، یک پاسخ درست)</span></label>
+      </section>
+
+      <section class="panel" aria-labelledby="scans-title">
+        <h2 id="scans-title">پاسخ‌برگ‌ها</h2>
+        <div class="sheet-actions">
+          <a class="button secondary" href="./?print=90" target="_blank" rel="noopener">چاپ فرم ۹۰ سؤالی</a>
+          <a class="button secondary" href="./?print=160" target="_blank" rel="noopener">چاپ فرم ۱۶۰ سؤالی</a>
+        </div>
+        <label for="files">فایل‌های اسکن یا عکس</label>
+        <input id="files" type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" multiple aria-describedby="files-hint">
+        <p class="hint" id="files-hint">PDF، JPG یا PNG · هر فایل حداکثر ۵۰ مگابایت. چهار نشان گوشه و کد QR را کامل بگیرید.</p>
+        <div class="actions">
+          <button id="scan" class="button primary" type="button">خواندن پاسخ‌برگ‌ها</button>
+          <button id="manual" class="button quiet" type="button">ورود دستی</button>
+          <button id="cancel" class="button quiet" type="button" hidden>توقف خواندن</button>
+        </div>
+      </section>
+    </div>
+    <p id="activity" class="activity" role="status" aria-live="polite"></p>
+
+    <section class="panel results" aria-labelledby="results-title">
+      <div class="section-bar">
+        <div>
+          <h2 id="results-title">نتایج</h2>
+          <p id="summary" class="hint">پس از خواندن یا ورود دستی، نتیجه اینجا نمایش داده می‌شود.</p>
+        </div>
+        <div class="actions">
+          <button id="export" class="button secondary" type="button" disabled>دریافت CSV</button>
+          <button id="reset" class="button quiet" type="button" disabled>پاک‌کردن نتایج</button>
+        </div>
+      </div>
+      <div id="result-table" class="table-wrap" tabindex="0" aria-label="جدول نتایج تصحیح" hidden>
+        <table>
+          <thead><tr><th scope="col">پاسخ‌برگ</th><th scope="col">وضعیت</th><th scope="col">درست</th><th scope="col">غلط</th><th scope="col">سفید</th><th scope="col">درصد</th><th scope="col">بازبینی</th></tr></thead>
+          <tbody id="results"></tbody>
+        </table>
+      </div>
+    </section>
+    <p class="privacy">فایل‌ها و نتایج در همین مرورگر پردازش می‌شوند. پیش از بستن صفحه، خروجی را ذخیره کنید.</p>
+  </main>
+  <dialog id="review">
+    <form method="dialog" id="review-form" class="review">
+      <div class="section-bar">
+        <h2 id="review-title">بازبینی پاسخ‌برگ</h2>
+        <button id="close-review" class="button quiet" type="submit" value="cancel" formnovalidate>بستن</button>
+      </div>
+      <div class="review-body">
+        <div id="preview" class="preview" hidden><img id="preview-image" alt="پیش‌نمایش اسکن پاسخ‌برگ"></div>
+        <div class="review-fields">
+          <p id="review-source" class="hint"></p>
+          <p id="review-issues" class="notice" hidden></p>
+          <label for="student">نام یا کد آزمون‌دهنده</label>
+          <input id="student" type="text" maxlength="120">
+          <label for="answers">پاسخ‌ها به‌ترتیب سؤال</label>
+          <textarea id="answers" rows="5" maxlength="1800" aria-describedby="answers-hint answers-error"></textarea>
+          <p class="hint" id="answers-hint">گزینه‌های ۱ تا ۴ · صفر برای سفید · M برای بیش از یک گزینه</p>
+          <p id="answers-error" class="error" role="alert" hidden></p>
+          <label id="ack-wrap" class="check" hidden><input id="ack" type="checkbox"> پاسخ‌های دارای علامت را بازبینی کردم</label>
+        </div>
+      </div>
+      <div class="actions"><button id="save-review" class="button primary" type="submit" value="save">ذخیرهٔ پاسخ‌ها</button></div>
+    </form>
+  </dialog>
+  <div id="print-workspace" hidden>
+    <div class="print-toolbar"><a href="./">بازگشت به تصحیح آزمون</a><button type="button" class="button primary" id="print" disabled>چاپ یا ذخیرهٔ PDF</button><span>اندازهٔ واقعی ۱۰۰٪ و بدون سرصفحه و پاصفحه</span></div>
+    <div id="paper"></div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,107 @@
+:root {
+  color-scheme: light;
+  font-family: Tahoma, "Segoe UI", sans-serif;
+  color: #172a26;
+  background: #f5f7f4;
+  line-height: 1.65;
+  --ink: #172a26;
+  --accent: #145747;
+  --edge: #d7e1d9;
+  --muted: #4a6058;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+a { color: var(--accent); }
+button, input, textarea { font: inherit; }
+button, a, input, textarea { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid #13826c; outline-offset: 3px; }
+.frame { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+.masthead { background: #103c32; color: #f5faf7; }
+.bar, .intro, .section-bar, .actions, .sheet-actions, .print-toolbar {
+  display: flex; align-items: center; gap: .75rem; flex-wrap: wrap;
+}
+.bar { min-height: 68px; justify-content: space-between; }
+.brand { display: flex; align-items: center; gap: .65rem; font-size: 1.15rem; font-weight: 700; }
+.brand, .repository { color: inherit; text-decoration: none; }
+.repository { font-size: .88rem; padding-block: .6rem; }
+.repository:hover { text-decoration: underline; }
+.masthead :focus-visible { outline-color: #b6ecd5; }
+.brand-mark { width: 18px; height: 18px; background: #c9efbc; border-radius: 4px; display: grid; place-items: center; }
+.brand-mark::after { content: ""; width: 8px; height: 5px; border: solid #103c32; border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }
+.workspace { padding-block: clamp(30px, 6vw, 72px) 28px; }
+.intro { justify-content: space-between; align-items: end; border-bottom: 1px solid var(--edge); padding-bottom: 24px; margin-bottom: 24px; }
+.eyebrow { color: var(--accent); font-size: .85rem; font-weight: 700; margin: 0 0 4px; }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(1.95rem, 5vw, 3.2rem); line-height: 1.25; letter-spacing: -.025em; }
+h2 { font-size: 1.16rem; line-height: 1.5; }
+.lead { color: var(--muted); margin-top: 12px; }
+.setup { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.panel { background: white; border: 1px solid var(--edge); border-radius: 14px; padding: 22px; min-width: 0; }
+.setup h2 { margin-bottom: 14px; }
+label { display: block; font-size: .9rem; font-weight: 700; margin-bottom: 6px; }
+textarea, input[type="text"], input[type="file"] { display: block; width: 100%; color: var(--ink); background: #fbfcfa; border: 1px solid #adbfb6; border-radius: 8px; padding: 10px 12px; }
+textarea { resize: vertical; }
+textarea::placeholder { color: #596e65; }
+input[type="file"] { padding: 6px; }
+input::file-selector-button { font: inherit; padding: 6px 10px; border: 1px solid var(--edge); border-radius: 5px; margin-inline-end: 8px; background: #eaf3ed; color: var(--accent); cursor: pointer; }
+.hint, .privacy { color: var(--muted); font-size: .84rem; }
+textarea + .hint, input + .hint { margin-top: 6px; }
+.check { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; margin-block: 10px 0; min-height: 44px; }
+.check input { width: 19px; height: 19px; accent-color: var(--accent); }
+.check .hint { font-weight: 400; }
+.button { display: inline-flex; min-height: 44px; padding: 8px 13px; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: 8px; text-decoration: none; font-size: .85rem; font-weight: 700; cursor: pointer; }
+.primary { background: var(--accent); color: white; }
+.primary:hover:enabled { background: #103c32; }
+.secondary { color: var(--accent); background: #f0f7f1; border-color: #c6dbcd; }
+.secondary:hover:not(:disabled) { background: #e4f0e7; }
+.quiet { color: var(--accent); background: transparent; }
+.quiet:hover:enabled { background: #f0f7f1; }
+:disabled { cursor: default; opacity: .48; }
+.sheet-actions { margin-bottom: 12px; gap: .5rem; }
+.setup .actions { margin-top: 14px; }
+.activity { color: var(--accent); margin-block: 12px 0; font-size: .86rem; overflow-wrap: anywhere; }
+.activity:empty { display: none; }
+.error { color: #9c2823; font-size: .85rem; margin-block: 6px; }
+.results { margin-top: 16px; }
+.section-bar { justify-content: space-between; }
+.section-bar .hint { margin-top: 4px; }
+.table-wrap { margin-top: 14px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: start; font-size: .88rem; }
+th, td { padding: 9px 10px; text-align: start; border-bottom: 1px solid var(--edge); }
+th { background: #edf4ef; white-space: nowrap; }
+td:first-child { overflow-wrap: anywhere; min-width: 140px; }
+.state { display: inline-block; font-size: .8rem; font-weight: 700; white-space: nowrap; }
+.state.ready { color: #185b49; }
+.state.pending { color: #805509; }
+.state.failed { color: #9c2823; }
+.privacy { margin-top: 16px; }
+dialog { padding: 0; color: var(--ink); border: 1px solid var(--edge); border-radius: 14px; width: min(850px, calc(100% - 24px)); max-height: 92dvh; }
+dialog::backdrop { background: #132d25a6; }
+.review { display: grid; gap: 16px; padding: 18px; }
+.review-body { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+.preview { flex: 1 1 260px; max-height: 55vh; overflow: auto; border: 1px solid var(--edge); }
+.preview img { display: block; width: 100%; }
+.review-fields { flex: 1 1 260px; min-width: 0; }
+.review-fields label:not(.check) { margin-top: 12px; }
+.notice { background: #fff6db; color: #65420c; border-radius: 6px; padding: 8px; font-size: .84rem; max-height: 8rem; overflow: auto; }
+.print-toolbar { justify-content: center; padding: 12px; font-size: .9rem; }
+#paper svg { display: block; background: white; margin-inline: auto; width: min(100%, 210mm); height: auto; }
+#paper.compact svg { width: min(100%, 148.5mm); }
+
+@media (max-width: 740px) {
+  .frame { width: calc(100% - 32px); }
+  .setup { grid-template-columns: 1fr; }
+  .panel { padding: 16px; }
+}
+@page compact { size: A5 portrait; margin: 0; }
+@page full { size: A4 portrait; margin: 0; }
+@media print {
+  body { background: white; color: black; }
+  .print-toolbar { display: none; }
+  #paper { page: full; }
+  #paper.compact { page: compact; }
+  #paper svg { width: 210mm; height: 297mm; }
+  #paper.compact svg { width: 148mm; height: 210mm; }
+}
