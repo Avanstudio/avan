@@ -12,18 +12,18 @@ async function loadPdf() {
 }
 
 async function fileType(file) {
-  if (!file.size || file.size > maxBytes) throw new Error('اندازهٔ فایل باید بین ۱ بایت و ۵۰ مگابایت باشد.');
+  if (!file.size || file.size > maxBytes) throw new Error('sizeError');
   const bytes = new Uint8Array(await file.slice(0, 8).arrayBuffer());
   if ([37, 80, 68, 70, 45].every((byte, index) => byte === bytes[index])) return 'pdf';
   if ([137, 80, 78, 71, 13, 10, 26, 10].every((byte, index) => byte === bytes[index])) return 'image';
   if ([255, 216, 255].every((byte, index) => byte === bytes[index])) return 'image';
-  throw new Error('فرمت فایل باید PDF، JPG یا PNG باشد.');
+  throw new Error('formatError');
 }
 
 async function rasterize(page) {
   const unscaled = page.getViewport({ scale: 1 });
   if (Math.min(unscaled.width, unscaled.height) < 100 || Math.max(unscaled.width, unscaled.height) > 1500) {
-    throw new Error('اندازهٔ صفحهٔ PDF برای خواندن پاسخ‌برگ مناسب نیست.');
+    throw new Error('pdfSizeError');
   }
   const scale = Math.min(230 / 72, 3200 / Math.max(unscaled.width, unscaled.height));
   const viewport = page.getViewport({ scale });
@@ -34,7 +34,7 @@ async function rasterize(page) {
     const canvasContext = canvas.getContext('2d', { alpha: false });
     await page.render({ canvasContext, viewport, canvas }).promise;
     const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-    if (!blob) throw new Error('ساخت تصویر از این صفحه ممکن نبود.');
+    if (!blob) throw new Error('rasterError');
     return blob.arrayBuffer();
   } finally {
     canvas.width = 0;
@@ -61,7 +61,7 @@ export async function* scanFile(file, worker, signal, progress) {
   });
   try {
     const document = await task.promise;
-    if (document.numPages > maxPages) throw new Error('هر PDF می‌تواند حداکثر ۲۰۰ صفحه داشته باشد.');
+    if (document.numPages > maxPages) throw new Error('pdfPageError');
     for (let index = 1; index <= document.numPages; index += 1) {
       signal.throwIfAborted();
       progress(index, document.numPages);
@@ -103,11 +103,11 @@ export class ScanWorker {
         }
       };
       const abort = () => finish(signal.reason);
-      const timeout = setTimeout(() => finish(new Error('بارگیری یا خواندن فایل بیش از حد طول کشید. دوباره تلاش کنید.')), 120_000);
+      const timeout = setTimeout(() => finish(new Error('timeout')), 120_000);
       signal.addEventListener('abort', abort, { once: true });
-      worker.onerror = () => finish(new Error('موتور خواندن اسکن در مرورگر اجرا نشد.'));
+      worker.onerror = () => finish(new Error('workerError'));
       worker.onmessage = ({ data }) => data.error
-        ? finish(new Error('خواندن تصویر انجام نشد. اتصال اینترنت و کیفیت تصویر را بررسی کنید.'))
+        ? finish(new Error('scanError'))
         : finish(null, data.rows);
       worker.postMessage(buffer, [buffer]);
     });
