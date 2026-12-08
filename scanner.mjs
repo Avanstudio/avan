@@ -87,7 +87,7 @@ export class ScanWorker {
 
   scan(buffer, signal) {
     signal.throwIfAborted();
-    this.#worker ??= new Worker(new URL('./scan-worker.js?v=2', import.meta.url));
+    this.#worker ??= new Worker(new URL('./scan-worker.js?v=3', import.meta.url));
     return new Promise((resolve, reject) => {
       const worker = this.#worker;
       const finish = (error, rows) => {
@@ -106,9 +106,14 @@ export class ScanWorker {
       const timeout = setTimeout(() => finish(new Error('timeout')), 120_000);
       signal.addEventListener('abort', abort, { once: true });
       worker.onerror = () => finish(new Error('workerError'));
-      worker.onmessage = ({ data }) => data.error
-        ? finish(new Error('scanError'))
-        : finish(null, data.rows);
+      worker.onmessage = ({ data }) => {
+        if (data.error) {
+          console.warn('Avan scanner (' + data.stage + '): ' + data.detail);
+          finish(new Error('scanError'));
+        } else {
+          finish(null, data.rows);
+        }
+      };
       worker.postMessage(buffer, [buffer]);
     });
   }

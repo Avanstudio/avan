@@ -19,9 +19,11 @@ async function loadScanner() {
 }
 
 self.onmessage = async ({ data }) => {
+  let stage = 'runtime';
   try {
     runtime ??= loadScanner();
     const pyodide = await runtime;
+    stage = 'image';
     pyodide.FS.writeFile('/input', new Uint8Array(data));
     try {
       const rows = JSON.parse(pyodide.runPython("from pathlib import Path\nscan_to_files(Path('/input').read_bytes())"));
@@ -39,6 +41,6 @@ self.onmessage = async ({ data }) => {
     }
   } catch (error) {
     console.error(error);
-    self.postMessage({ error: 'scan_failed' });
+    self.postMessage({ error: 'scan_failed', stage, detail: String(error) });
   }
 };
