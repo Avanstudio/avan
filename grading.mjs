@@ -1,4 +1,4 @@
-import { translator } from './i18n.mjs';
+import { translator } from './i18n.mjs?v=2';
 
 function characters(text) {
   return [...text.normalize('NFKC').toUpperCase()

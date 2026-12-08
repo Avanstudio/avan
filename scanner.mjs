@@ -87,7 +87,7 @@ export class ScanWorker {
 
   scan(buffer, signal) {
     signal.throwIfAborted();
-    this.#worker ??= new Worker(new URL('./scan-worker.js', import.meta.url));
+    this.#worker ??= new Worker(new URL('./scan-worker.js?v=2', import.meta.url));
     return new Promise((resolve, reject) => {
       const worker = this.#worker;
       const finish = (error, rows) => {

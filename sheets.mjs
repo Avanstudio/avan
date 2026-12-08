@@ -1,4 +1,4 @@
-import { isRtl, translator } from './i18n.mjs';
+import { isRtl, translator } from './i18n.mjs?v=2';
 const templates = { 90: 'AS-A5P-90-v4', 160: 'AS-A4-160-v2' };
 let resources;
 
