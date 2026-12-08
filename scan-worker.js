@@ -1,9 +1,11 @@
-const runtimeUrl = 'https://cdn.jsdelivr.net/pyodide/v0.28.2/full/';
+import './vendor/pyodide-0.28.2/pyodide.asm.js';
+import { loadPyodide } from './vendor/pyodide-0.28.2/pyodide.mjs';
+
+const runtimeUrl = new URL('./vendor/pyodide-0.28.2/', self.location.href).href;
 const sources = ['layout.py', 'layouts.json', 'private_paths.py', 'reader.py', 'browser_scan.py'];
 let runtime;
 
 async function loadScanner() {
-  importScripts(runtimeUrl + 'pyodide.js');
   const pyodide = await loadPyodide({ indexURL: runtimeUrl });
   const engine = pyodide.loadPackage(['opencv-python', 'pillow']);
   const sourceFiles = Promise.all(sources.map(async name => {

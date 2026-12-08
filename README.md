@@ -12,7 +12,7 @@ Print and grade multiple-choice answer sheets in your browser. Avan Exam Grader 
 4. Open a row to enter a candidate name or ID, check flagged answers, or correct readings against the scan. Manual entry is also available.
 5. Download the ready rows as a CSV. With negative marking enabled, a wrong answer subtracts one-third of a correct answer. A confirmed multiple mark counts as wrong.
 
-**Try a sample sheet** runs a synthetic example. Files and grades are processed in the browser and held for the current page session. Save your results before closing or reloading the page. The first optical scan downloads a pinned Pyodide runtime and packages. Opening a PDF also loads PDF.js from jsDelivr.
+**Try a sample sheet** runs a synthetic example. Files and grades are processed in the browser and held for the current page session. Save your results before closing or reloading the page. The first optical scan loads Pyodide and its packages from the grader site. Opening a PDF also loads the site's copy of PDF.js.
 
 ## Local development
 

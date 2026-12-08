@@ -1,4 +1,4 @@
-const pdfBase = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@5.4.624/';
+const pdfBase = new URL('./vendor/pdfjs-5.6.205/', import.meta.url).href;
 const maxBytes = 50 * 1024 * 1024;
 const maxPages = 200;
 let pdfLoader;
@@ -58,6 +58,7 @@ export async function* scanFile(file, worker, signal, progress) {
     cMapUrl: pdfBase + 'cmaps/',
     standardFontDataUrl: pdfBase + 'standard_fonts/',
     wasmUrl: pdfBase + 'wasm/',
+    iccUrl: pdfBase + 'iccs/',
   });
   try {
     const document = await task.promise;
@@ -87,7 +88,7 @@ export class ScanWorker {
 
   scan(buffer, signal) {
     signal.throwIfAborted();
-    this.#worker ??= new Worker(new URL('./scan-worker.js?v=3', import.meta.url));
+    this.#worker ??= new Worker(new URL('./scan-worker.js?v=4', import.meta.url), { type: 'module' });
     return new Promise((resolve, reject) => {
       const worker = this.#worker;
       const finish = (error, rows) => {
