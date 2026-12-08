@@ -1,6 +1,6 @@
 # Avan Exam Grader
 
-[Open the grader](https://avanstudio.github.io/ashna-exam-grader/) · [باز کردن نسخهٔ فارسی](https://avanstudio.github.io/ashna-exam-grader/?lang=fa)
+[Open the grader](https://avanstudio.github.io/avan/) · [باز کردن نسخهٔ فارسی](https://avanstudio.github.io/avan/?lang=fa)
 
 Print and grade multiple-choice answer sheets in your browser. Avan Exam Grader uses the optical mark recognition engine developed for the Ashna school panel. It is available in English (default), Persian, Arabic, Spanish, French, German, Portuguese, Turkish, Russian, and Simplified Chinese.
 
